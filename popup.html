@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomu</title>
+  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="custom-select.css" />
+</head>
+<body class="dark">
+  <div class="shell">
+    <div class="card-container">
+      <!-- Hero Blue Card (Reference-inspired) -->
+      <div class="hero-card">
+        <div class="hero-glow"></div>
+
+        <div class="hero-center">
+          <div class="hero-main-row">
+            <!-- Live Reactive Squishy Mascot -->
+            <div id="mascotWrap" class="mascot-wrap happy" title="FocusPulse Mascot (click to squish!)">
+              <div class="mascot-glow"></div>
+              <svg id="mascotSvg" class="mascot-svg" viewBox="0 0 100 92" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- Soft blur for subsurface mochi glow -->
+                  <filter id="softCoreBlur" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="7" />
+                  </filter>
+                  <!-- Outer milky frosted shell -->
+                  <radialGradient id="mochiShell" cx="50%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                    <stop offset="65%" stop-color="#f8fafc" stop-opacity="0.82"/>
+                    <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.92"/>
+                  </radialGradient>
+                  <!-- Inner glowing cores -->
+                  <linearGradient id="coreHappy" x1="15%" y1="85%" x2="90%" y2="20%">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.95"/>
+                    <stop offset="48%" stop-color="#34d399" stop-opacity="0.88"/>
+                    <stop offset="82%" stop-color="#a7f3d0" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#fef08a" stop-opacity="0.45"/>
+                  </linearGradient>
+                  <linearGradient id="coreNeutral" x1="15%" y1="85%" x2="90%" y2="20%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+                    <stop offset="48%" stop-color="#60a5fa" stop-opacity="0.88"/>
+                    <stop offset="82%" stop-color="#c4b5fd" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#f5d0fe" stop-opacity="0.45"/>
+                  </linearGradient>
+                  <linearGradient id="coreAngry" x1="15%" y1="85%" x2="90%" y2="20%">
+                    <stop offset="0%" stop-color="#e11d48" stop-opacity="0.95"/>
+                    <stop offset="48%" stop-color="#f43f5e" stop-opacity="0.88"/>
+                    <stop offset="82%" stop-color="#fb7185" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#fecdd3" stop-opacity="0.45"/>
+                  </linearGradient>
+                  <radialGradient id="coreAfk" cx="50%" cy="55%" r="50%">
+                    <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.8"/>
+                    <stop offset="60%" stop-color="#cbd5e1" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Soft rounded pastel crown/ears -->
+                <path class="mascot-crown" d="M39 23 Q42 11 47 18 Q50 21 53 18 Q58 11 61 23 Z" stroke-linejoin="round" stroke-linecap="round" />
+
+                <!-- Milky frosted mochi body (wide & chubby) -->
+                <path class="mascot-shell" d="M10 58 C10 32, 24 19, 50 19 C76 19, 90 32, 90 58 C90 77, 74 85, 50 85 C26 85, 10 77, 10 58 Z" fill="url(#mochiShell)" />
+
+                <!-- Subsurface glowing core -->
+                <ellipse class="mascot-core" cx="50" cy="60" rx="31" ry="20" filter="url(#softCoreBlur)" />
+
+                <!-- Frosted white rim highlight -->
+                <path d="M11 58 C11 33, 25 20, 50 20 C75 20, 89 33, 89 58 C89 76, 73 84, 50 84 C27 84, 11 76, 11 58 Z" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2.2" />
+
+                <!-- HAPPY FACE (wink + tongue, score <= 75%) -->
+                <g class="face face-happy">
+                  <g class="eyes">
+                    <circle cx="39" cy="46" r="3.5" fill="#4d9b72" />
+                    <path d="M63 42 L55 46 L63 50" fill="none" stroke="#4d9b72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                  <path d="M42 54 Q50 61 58 54" fill="none" stroke="#4d9b72" stroke-width="3" stroke-linecap="round" />
+                  <path d="M52 57 C52 63, 59 63, 58 56" fill="none" stroke="#4d9b72" stroke-width="2.6" stroke-linecap="round" />
+                </g>
+
+                <!-- SUPER HAPPY FACE (anime ^ ^ eyes + big grin + blush, score > 75%) -->
+                <g class="face face-super-happy">
+                  <ellipse cx="29" cy="53" rx="5" ry="2.8" fill="#fda4af" opacity="0.65" />
+                  <ellipse cx="71" cy="53" rx="5" ry="2.8" fill="#fda4af" opacity="0.65" />
+                  <g class="eyes">
+                    <path d="M33 48 Q39 40 45 48" fill="none" stroke="#3b825e" stroke-width="3.2" stroke-linecap="round" />
+                    <path d="M55 48 Q61 40 67 48" fill="none" stroke="#3b825e" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+                  <path d="M42 54 Q50 64 58 54 Z" fill="#3b825e" stroke="#3b825e" stroke-width="2" stroke-linejoin="round" />
+                </g>
+
+                <!-- ULTRA HAPPY FACE (anime sparkle/star eyes + ecstatic grin + blush, score > 90%) -->
+                <g class="face face-ultra-happy">
+                  <ellipse cx="28" cy="53" rx="5.5" ry="3" fill="#fb7185" opacity="0.7" />
+                  <ellipse cx="72" cy="53" rx="5.5" ry="3" fill="#fb7185" opacity="0.7" />
+                  <g class="eyes">
+                    <path d="M38 39 L40 44 L45 46 L40 48 L38 53 L36 48 L31 46 L36 44 Z" fill="#2d7a53" />
+                    <path d="M62 39 L64 44 L69 46 L64 48 L62 53 L60 48 L55 46 L60 44 Z" fill="#2d7a53" />
+                  </g>
+                  <path d="M40 54 Q50 66 60 54 Z" fill="#2d7a53" stroke="#2d7a53" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M45 58 Q50 63 55 58" fill="#fb7185" />
+                </g>
+
+                <!-- NEUTRAL FACE (chill flat eyes + triangle mouth) -->
+                <g class="face face-neutral">
+                  <g class="eyes">
+                    <line x1="30" y1="47" x2="42" y2="48" stroke="#5b72a6" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="58" y1="48" x2="70" y2="47" stroke="#5b72a6" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+                  <polygon points="50,51 45,59 55,59" fill="none" stroke="#5b72a6" stroke-width="2.8" stroke-linejoin="round" />
+                </g>
+
+                <!-- ANGRY FACE (furrowed brows + frown) -->
+                <g class="face face-angry">
+                  <g class="eyes">
+                    <line x1="31" y1="42" x2="43" y2="47" stroke="#be123c" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="69" y1="42" x2="57" y2="47" stroke="#be123c" stroke-width="3.2" stroke-linecap="round" />
+                    <circle cx="38" cy="50" r="3.2" fill="#be123c" />
+                    <circle cx="62" cy="50" r="3.2" fill="#be123c" />
+                  </g>
+                  <path d="M41 60 Q50 53 59 60" fill="none" stroke="#be123c" stroke-width="3.2" stroke-linecap="round" />
+                </g>
+
+                <!-- FURIOUS FACE (>15 min timepass: anger vein + sharp brows + gritted/screaming mouth) -->
+                <g class="face face-furious">
+                  <!-- Anime anger vein mark on forehead -->
+                  <path d="M68 29 Q71 33 67 36 M74 29 Q71 33 75 36 M67 31 Q71 34 75 31" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" />
+                  <g class="eyes">
+                    <line x1="29" y1="39" x2="44" y2="47" stroke="#991b1b" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="71" y1="39" x2="56" y2="47" stroke="#991b1b" stroke-width="3.8" stroke-linecap="round" />
+                    <circle cx="38" cy="50" r="3.4" fill="#7f1d1d" />
+                    <circle cx="62" cy="50" r="3.4" fill="#7f1d1d" />
+                    <circle cx="38" cy="49.5" r="1.2" fill="#fca5a5" />
+                    <circle cx="62" cy="49.5" r="1.2" fill="#fca5a5" />
+                  </g>
+                  <path d="M39 62 Q44 55 50 58 Q56 55 61 62 Q50 65 39 62 Z" fill="#7f1d1d" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" />
+                </g>
+
+                <!-- AFK FACE (sleepy) -->
+                <g class="face face-afk">
+                  <g class="eyes">
+                    <path d="M33 48 Q38 52 43 48" fill="none" stroke="#64748b" stroke-width="2.8" stroke-linecap="round" />
+                    <path d="M57 48 Q62 52 67 48" fill="none" stroke="#64748b" stroke-width="2.8" stroke-linecap="round" />
+                  </g>
+                  <circle cx="50" cy="58" r="2.8" fill="#64748b" />
+                </g>
+              </svg>
+              <div id="mascotMoodTag" class="mascot-mood-tag">Focused</div>
+            </div>
+
+            <!-- Screentime + Focus Score -->
+            <div class="hero-stats-col">
+              <div class="hero-badge-row">
+                <span class="hero-badge">SCREENTIME</span>
+                <span id="focusScorePill" class="hero-score-pill">0% focus</span>
+              </div>
+              <div id="totalScreentime" class="hero-metric">0m</div>
+              <div class="hero-split-bar" title="Productive vs Casual vs Wasted">
+                <div id="barProductive" class="split-seg productive" style="width: 0%"></div>
+                <div id="barCasual" class="split-seg casual" style="width: 0%"></div>
+                <div id="barWasted" class="split-seg wasted" style="width: 0%"></div>
+              </div>
+              <div id="heroSub" class="hero-sub">0m productive · 0m wasted</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Overlapping Circular Badges (Top Sites + AFK) -->
+      <div id="avatarRow" class="avatar-row">
+        <!-- Populated dynamically by popup.js -->
+      </div>
+
+      <!-- 4-Category Quick Breakdown Strip -->
+      <div class="breakdown-strip">
+        <div class="b-pill productive">
+          <span class="b-dot"></span>
+          <span class="b-label">Productive</span>
+          <span id="timeProductive" class="b-val">0m</span>
+        </div>
+        <div class="b-pill casual">
+          <span class="b-dot"></span>
+          <span class="b-label">Casual</span>
+          <span id="timeCasual" class="b-val">0m</span>
+        </div>
+        <div class="b-pill timepass">
+          <span class="b-dot"></span>
+          <span class="b-label">Timepass</span>
+          <span id="timeTimepass" class="b-val">0m</span>
+        </div>
+        <div class="b-pill afk">
+          <span class="b-dot"></span>
+          <span class="b-label">AFK</span>
+          <span id="timeAfk" class="b-val">0m</span>
+        </div>
+      </div>
+
+      <!-- Recent / Current Activity Section -->
+      <div class="section-header">
+        <span class="section-title">Recent activity</span>
+        <button id="viewAllLink" class="view-all-btn">View all</button>
+      </div>
+
+      <div class="activity-card">
+        <div id="actAccent" class="act-accent casual"></div>
+        <div class="act-body">
+          <div class="act-left">
+            <div id="actIconWrap" class="act-icon-wrap casual">
+              <img id="actFavicon" class="act-favicon" src="" alt="" />
+              <span id="actInitial" class="act-initial">F</span>
+            </div>
+            <div class="act-meta">
+              <div class="act-title-row">
+                <span id="actDomain" class="act-domain">No active tab</span>
+                <span id="actCatBadge" class="cat-badge casual" title="Click to reclassify">Casual</span>
+              </div>
+              <div id="actSub" class="act-sub">Waiting for activity</div>
+            </div>
+          </div>
+          <div class="act-right">
+            <div id="actDuration" class="act-duration">0m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Reclassify Quick Picker (hidden by default) -->
+      <div id="reclassifyBar" class="reclassify-bar hidden">
+        <span class="rec-label">Teach AI:</span>
+        <button class="rec-opt productive" data-cat="productive">Productive</button>
+        <button class="rec-opt casual" data-cat="casual">Casual</button>
+        <button class="rec-opt timepass" data-cat="timepass">Timepass</button>
+      </div>
+
+      <!-- Bottom Tactile Action Bar (4 buttons matching reference) -->
+      <div class="action-bar">
+        <button id="settingsBtn" class="circle-btn" title="AI & AFK Settings" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button id="refreshBtn" class="circle-btn" title="Re-analyze Current Tab" aria-label="Re-analyze">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+
+        <button id="pauseBtn" class="pill-light-btn">
+          <span id="pauseBtnText">Pause</span>
+          <span id="pauseBtnIcon" style="display:inline-flex;align-items:center;"><svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><rect x="3" y="2.5" width="3.5" height="11" rx="1.2"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1.2"/></svg></span>
+        </button>
+
+        <button id="dashboardBtn" class="pill-dark-btn">
+          <span>Dashboard</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings / AI Status Drawer -->
+    <div id="settingsDrawer" class="drawer hidden">
+      <div class="drawer-header">
+        <span class="drawer-title">Settings</span>
+        <button id="closeDrawerBtn" class="drawer-close">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Smart Detection</div>
+            <div id="aiEngineStatus" class="setting-hint">Running privately on your device</div>
+          </div>
+          <span class="free-badge">FREE</span>
+        </div>
+
+        <div class="setting-row">
+          <label for="afkSelect" class="setting-label">Mark as Away After</label>
+          <select id="afkSelect" class="setting-select">
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-hint">Easier on the eyes</div>
+          </div>
+          <input type="checkbox" id="themeToggle" class="toggle-switch" checked />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Chrome Built-in AI</div>
+            <div class="setting-hint">Use Chrome's built-in assistant when ready</div>
+          </div>
+          <input type="checkbox" id="builtInAiToggle" class="toggle-switch" checked />
+        </div>
+
+        <details class="advanced-group">
+          <summary class="advanced-summary">Advanced Options</summary>
+          <div class="advanced-content">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Custom Local AI (Ollama)</div>
+                <div class="setting-hint">Connect a model running on your PC</div>
+              </div>
+              <input type="checkbox" id="ollamaToggle" class="toggle-switch" />
+            </div>
+
+            <div id="ollamaModelRow" class="setting-row hidden">
+              <label for="ollamaModelInput" class="setting-label">Model Name</label>
+              <input type="text" id="ollamaModelInput" class="setting-input" value="llama3.2" />
+            </div>
+
+            <div class="made-in-india">
+              Made with ❤️ in India
+              <svg class="india-flag" viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg" aria-label="India">
+                <rect width="24" height="5.33" fill="#FF9933"/>
+                <rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/>
+                <rect y="10.67" width="24" height="5.33" fill="#138808"/>
+                <circle cx="12" cy="8" r="2.1" fill="none" stroke="#000080" stroke-width="0.65"/>
+                <circle cx="12" cy="8" r="0.45" fill="#000080"/>
+              </svg>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script src="custom-select.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
