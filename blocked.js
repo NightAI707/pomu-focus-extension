@@ -13,12 +13,13 @@ if (domain) {
 }
 document.getElementById('quoteText').textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
+// history.back() lands on the blocked site, which redirects right back here.
+// Open a fresh new tab page in this tab instead.
 document.getElementById('backBtn').addEventListener('click', () => {
-  if (history.length > 1) {
-    history.back();
-  } else {
-    window.close();
-  }
+  chrome.tabs.getCurrent((tab) => {
+    if (tab) chrome.tabs.update(tab.id, { url: 'chrome://newtab/' });
+    else window.close();
+  });
 });
 
 document.getElementById('dashBtn').addEventListener('click', () => {

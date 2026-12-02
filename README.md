@@ -34,8 +34,10 @@ Think of it as a cozy desk companion that keeps you honest, without judging you 
 
 1. Download the latest [release zip](https://github.com/NightAI707/pomu-focus-extension/releases) or clone this repo
 2. Open `edge://extensions` (or `chrome://extensions`) and enable **Developer mode**
-3. Click **Load unpacked** and select the `focuspulse-extension` folder
+3. Click **Load unpacked** and select the `pomu-focus-extension` folder
 4. Pin Pomu to your toolbar. Pomu starts watching instantly, no setup required
+
+> **Using Ollama?** Ollama blocks requests from extensions by default. Start it with `OLLAMA_ORIGINS=chrome-extension://*` so Pomu can reach it.
 
 ---
 

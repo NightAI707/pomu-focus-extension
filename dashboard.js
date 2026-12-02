@@ -1,5 +1,14 @@
 let currentFilter = 'all';
 let latestData = null;
+let lastSitesSig = '';
+
+function displayDomain(domain) {
+  if (domain === 'pomu') return 'Pomu Dashboard';
+  if (domain === 'extension-page') return 'Extension page';
+  if (domain === 'local-file') return 'Local file';
+  if (domain === 'browser-ui' || domain === 'newtab') return 'New tab';
+  return domain;
+}
 
 function detectMonochromeIcon(img) {
   try {
@@ -78,9 +87,18 @@ function renderDashboard(data) {
 
 function renderSitesList(day) {
   const container = document.getElementById('sitesList');
+  // The list refreshes every 5s; don't rebuild it while a category dropdown is open.
+  if (container.querySelector('.fp-select.open')) return;
+
   const domains = Object.values(day?.domains || {})
+    .filter((d) => d.domain !== 'pomu')
     .filter((d) => currentFilter === 'all' || d.category === currentFilter)
     .sort((a, b) => b.totalMs - a.totalMs);
+
+  // Skip the rebuild (and favicon flicker) when nothing visible changed.
+  const sig = currentFilter + '|' + domains.map((d) => `${d.contextKey}:${Math.floor((d.totalMs || 0) / 1000)}:${d.category}`).join(',');
+  if (sig === lastSitesSig) return;
+  lastSitesSig = sig;
 
   if (domains.length === 0) {
     container.innerHTML = '<div class="empty-state">No websites in this category yet.</div>';
@@ -98,8 +116,8 @@ function renderSitesList(day) {
     const fav = document.createElement('div');
     fav.className = 'site-fav';
     const isLocalFile = dom.domain === 'local-file' || (dom.url || '').startsWith('file://');
-    const isExtPage = (dom.url || '').startsWith('chrome-extension://') || /^[a-p]{32}$/.test(dom.domain || '');
-    const isBrowserUI = dom.domain === 'extensions' || dom.domain === 'newtab' || dom.domain === 'settings' || (dom.url || '').startsWith('chrome://');
+    const isExtPage = (dom.url || '').startsWith('chrome-extension://') || dom.domain === 'extension-page' || /^[a-p]{32}$/.test(dom.domain || '');
+    const isBrowserUI = ['extensions', 'newtab', 'settings', 'browser-ui'].includes(dom.domain) || (dom.url || '').startsWith('chrome://');
 
     if (isLocalFile) {
       fav.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#f43f5e"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`;
@@ -128,7 +146,7 @@ function renderSitesList(day) {
     const isVideoCtx = dom.contextKey && dom.contextKey.includes('#');
     domName.textContent = isVideoCtx
       ? `${dom.title || dom.domain} (${dom.subcategory || 'YouTube'})`
-      : `${dom.domain} • ${dom.subcategory || 'Web'}`;
+      : `${displayDomain(dom.domain)} • ${dom.subcategory || 'Web'}`;
 
     const title = document.createElement('div');
     title.className = 'site-title';
@@ -166,7 +184,7 @@ function renderSitesList(day) {
     select.addEventListener('change', () => {
       chrome.runtime.sendMessage(
         { type: 'RECLASSIFY_DOMAIN', payload: { contextKey: dom.contextKey || dom.domain, domain: dom.domain, newCategory: select.value } },
-        () => loadDashboard()
+        () => { lastSitesSig = ''; loadDashboard(); }
       );
     });
 
@@ -180,7 +198,7 @@ function renderSitesList(day) {
 
 function renderTimeline(day) {
   const container = document.getElementById('afkSummaryList');
-  const items = [...(day?.timeline || [])].reverse().slice(0, 40);
+  const items = [...(day?.timeline || [])].filter((t) => t.domain !== 'pomu').reverse().slice(0, 40);
 
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state">No AFK periods or timeline blocks recorded yet.</div>';
@@ -201,7 +219,7 @@ function renderTimeline(day) {
     const txt = document.createElement('div');
     const title = document.createElement('div');
     title.className = 'tl-title';
-    title.textContent = item.isAfk ? `${item.title} (AFK)` : `${item.domain} · ${item.category}`;
+    title.textContent = item.isAfk ? `${item.title} (AFK)` : `${displayDomain(item.domain)} · ${item.category}`;
 
     const time = document.createElement('div');
     time.className = 'tl-time';
@@ -239,6 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       currentFilter = btn.dataset.filter;
+      lastSitesSig = '';
       if (latestData) renderSitesList(latestData.day);
     });
   });
@@ -261,11 +280,12 @@ document.addEventListener('DOMContentLoaded', () => {
     a.href = url;
     a.download = `focuspulse-${latestData.today}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   document.getElementById('clearBtn').addEventListener('click', () => {
-    chrome.runtime.sendMessage({ type: 'CLEAR_TODAY' }, () => loadDashboard());
+    if (!confirm("Reset today? Everything Pomu tracked today will be deleted. This can't be undone.")) return;
+    chrome.runtime.sendMessage({ type: 'CLEAR_TODAY' }, () => { lastSitesSig = ''; loadDashboard(); });
   });
 });
 
@@ -379,9 +399,13 @@ function renderWeeklyReport(days) {
   }
 }
 
+let lastBlockedSig = null;
 function renderBlockedList(blockedDomains) {
   const list = document.getElementById('blockedList');
   if (!list) return;
+  const sig = (blockedDomains || []).join(',');
+  if (sig === lastBlockedSig) return;
+  lastBlockedSig = sig;
   if (!blockedDomains || blockedDomains.length === 0) {
     list.innerHTML = '<div class="empty-state">No websites blocked yet.</div>';
     return;
@@ -432,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+let lastSuggestSig = '';
 function renderSuggestedBlocks(days, blockedDomains) {
   const wrap = document.getElementById('suggestedBlockWrap');
   const list = document.getElementById('suggestedBlockList');
@@ -443,7 +468,7 @@ function renderSuggestedBlocks(days, blockedDomains) {
   Object.values(days || {}).forEach((dayRec) => {
     const doms = dayRec?.domains || {};
     Object.values(doms).forEach((rec) => {
-      if (rec?.category === 'timepass' && rec.domain && rec.domain !== 'local-file') {
+      if (rec?.category === 'timepass' && rec.domain && !['local-file', 'pomu', 'extension-page', 'browser-ui', 'newtab'].includes(rec.domain)) {
         const dom = rec.domain.replace(/^www\./, '').toLowerCase();
         if (!blockedSet.has(dom)) {
           timepassByDomain[dom] = (timepassByDomain[dom] || 0) + (rec.totalMs || 0);
@@ -459,8 +484,12 @@ function renderSuggestedBlocks(days, blockedDomains) {
 
   if (topDistracting.length === 0) {
     wrap.classList.add('hidden');
+    lastSuggestSig = '';
     return;
   }
+  const sig = topDistracting.map(([d, ms]) => `${d}:${Math.floor(ms / 60000)}`).join(',');
+  if (sig === lastSuggestSig) return;
+  lastSuggestSig = sig;
 
   wrap.classList.remove('hidden');
   list.innerHTML = '';

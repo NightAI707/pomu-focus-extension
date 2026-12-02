@@ -31,10 +31,11 @@
     }
     .mascot-wrap {
       position: relative;
-      display: inline-flex;
+      display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 16px;
+      width: max-content;
+      margin: 0 auto 16px;
     }
     .mascot-glow {
       position: absolute;
@@ -69,6 +70,9 @@
       font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
+      display: table;
+      margin-left: auto;
+      margin-right: auto;
       text-transform: uppercase;
       margin-bottom: 14px;
     }
@@ -81,12 +85,13 @@
     }
     .domain-pill {
       display: inline-block;
-      padding: 3px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 10px 3px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.14);
       color: #fda4af;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
+      font-size: inherit;
+      font-weight: inherit;
+      word-break: break-all;
     }
     .quote {
       margin: 18px 0 26px;

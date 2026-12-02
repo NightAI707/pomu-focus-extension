@@ -14,7 +14,8 @@
     "storage",
     "alarms",
     "activeTab",
-    "offscreen"
+    "offscreen",
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -43,7 +44,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "FocusPulse AI",
+    "default_title": "Pomu",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

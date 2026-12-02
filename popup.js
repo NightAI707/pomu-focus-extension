@@ -43,29 +43,58 @@ function formatClock(ts) {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+function displayDomain(domain) {
+  if (domain === 'pomu') return 'Pomu Dashboard';
+  if (domain === 'extension-page') return 'Extension page';
+  if (domain === 'local-file') return 'Local file';
+  if (domain === 'browser-ui' || domain === 'newtab') return 'New tab';
+  return domain;
+}
+
 let currentDomain = null;
 let currentContextKey = null;
 
+let lastAvatarSig = null;
+
 function renderAvatarRow(day) {
   const row = document.getElementById('avatarRow');
-  row.innerHTML = '';
 
-  const domains = Object.values(day?.domains || {})
+  // One circle per site (YouTube videos etc. are tracked per-video, so merge them).
+  const byDomain = {};
+  for (const rec of Object.values(day?.domains || {})) {
+    if (!rec || rec.domain === 'pomu' || (rec.totalMs || 0) < 1000) continue;
+    const g = byDomain[rec.domain];
+    if (!g) {
+      byDomain[rec.domain] = { ...rec, contextKey: rec.domain, _cats: { [rec.category]: rec.totalMs } };
+    } else {
+      g.totalMs += rec.totalMs;
+      g._cats[rec.category] = (g._cats[rec.category] || 0) + rec.totalMs;
+      if (!g.favicon && rec.favicon) g.favicon = rec.favicon;
+    }
+  }
+  const domains = Object.values(byDomain)
+    .map((g) => ({ ...g, category: Object.entries(g._cats).sort((a, b) => b[1] - a[1])[0][0] }))
     .sort((a, b) => b.totalMs - a.totalMs)
     .slice(0, 4);
+
+  // Only rebuild (and re-load favicons) when the visible minutes/sites change.
+  const sig = domains.map((d) => `${d.domain}:${d.category}:${Math.floor(d.totalMs / 60000)}`).join('|') +
+    `#afk:${Math.floor((day?.afkMs || 0) / 60000)}`;
+  if (sig === lastAvatarSig) return;
+  lastAvatarSig = sig;
+  row.innerHTML = '';
 
   for (const dom of domains) {
     const circle = document.createElement('div');
     circle.className = `avatar-circle ${dom.category || 'casual'}`;
-    const label = dom.contextKey?.includes('#') ? `${dom.title || dom.domain}` : dom.domain;
-    circle.title = `${label} • ${dom.category} (${formatDuration(dom.totalMs)})`;
+    circle.title = `${displayDomain(dom.domain)} • ${dom.category} (${formatDuration(dom.totalMs)})`;
 
     const PDF_ICON_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#f43f5e"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`;
     const EXT_ICON_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#60a5fa"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
     const BROWSER_ICON_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="19.8" y1="16.5" x2="14.6" y2="13.5"/><line x1="4.2" y1="16.5" x2="9.4" y2="13.5"/></svg>`;
     const isLocalFile = dom.domain === 'local-file' || (dom.url || '').startsWith('file://');
-    const isExtPage = (dom.url || '').startsWith('chrome-extension://') || /^[a-p]{32}$/.test(dom.domain || '');
-    const isBrowserUI = dom.domain === 'extensions' || dom.domain === 'newtab' || dom.domain === 'settings' || (dom.url || '').startsWith('chrome://');
+    const isExtPage = (dom.url || '').startsWith('chrome-extension://') || dom.domain === 'extension-page' || /^[a-p]{32}$/.test(dom.domain || '');
+    const isBrowserUI = ['extensions', 'newtab', 'settings', 'browser-ui'].includes(dom.domain) || (dom.url || '').startsWith('chrome://');
 
     if (isLocalFile) {
       circle.innerHTML = PDF_ICON_SVG;
@@ -182,6 +211,9 @@ function renderState(data) {
   if (mascotWrap) {
     const isSquished = mascotWrap.classList.contains('squished');
     mascotWrap.className = `mascot-wrap ${mascotMood}${isSquished ? ' squished' : ''}`;
+    // Tint the hero card to match Pomu's mood.
+    const hero = document.getElementById('heroCard');
+    if (hero) hero.className = `hero-card ${mascotMood}`;
     document.getElementById('mascotMoodTag').textContent = moodLabel;
   }
 
@@ -228,9 +260,9 @@ function renderState(data) {
   const favEl = document.getElementById('actFavicon');
   const initEl = document.getElementById('actInitial');
 
-  if (currentSession?.favicon && !isAfk) {
+  if (currentSession?.favicon && !isAfk && domKey !== 'pomu') {
     favEl.onload = () => detectMonochromeIcon(favEl);
-    favEl.src = currentSession.favicon;
+    if (favEl.getAttribute('src') !== currentSession.favicon) favEl.src = currentSession.favicon;
     favEl.style.display = 'block';
     initEl.style.display = 'none';
     favEl.onerror = () => {
@@ -240,21 +272,28 @@ function renderState(data) {
   } else {
     favEl.style.display = 'none';
     initEl.style.display = 'block';
-    initEl.textContent = isAfk ? 'Z' : (domKey ? domKey[0].toUpperCase() : 'F');
+    initEl.textContent = isAfk ? 'Z' : (domKey ? displayDomain(domKey)[0].toUpperCase() : '•');
   }
 
   const displayTitle = isAfk
     ? 'Away from keyboard'
-    : (currentContextKey?.includes('#') ? (currentSession?.title || domKey) : (domKey || 'No active site'));
+    : !currentSession
+      ? 'No active tab'
+      : (currentContextKey?.includes('#') ? (currentSession?.title || domKey) : displayDomain(domKey));
 
   document.getElementById('actDomain').textContent = displayTitle;
+  document.getElementById('actDomain').title = displayTitle;
   const badge = document.getElementById('actCatBadge');
   badge.className = `cat-badge ${cat}`;
   badge.textContent = cat === 'afk' ? 'AFK' : cat;
+  // Nothing to reclassify when idle, on no tab, or on Pomu's own pages.
+  badge.style.display = (!currentSession && !isAfk) || domKey === 'pomu' ? 'none' : '';
 
   const subText = isAfk
     ? `Idle since ${formatClock(data.afkStartTime)}`
-    : `${formatClock(currentSession?.startTime)} · ${currentSession?.subcategory || 'Web'}`;
+    : !currentSession
+      ? 'Switch to a tab to start tracking'
+      : `${formatClock(currentSession?.startTime)} · ${currentSession?.subcategory || 'Web'}`;
   document.getElementById('actSub').textContent = subText;
 
   const dur = isAfk ? afk : (domRecord?.totalMs || 0);
@@ -263,7 +302,9 @@ function renderState(data) {
   const isDark = settings?.theme === 'dark';
   document.body.classList.toggle('dark', isDark);
   document.getElementById('themeToggle').checked = isDark;
-  document.getElementById('aiEngineStatus').textContent = 'Running privately on your device';
+  document.getElementById('aiEngineStatus').textContent = aiStatus?.available
+    ? 'Running privately on your device · Chrome AI ready'
+    : 'Running privately on your device';
   document.getElementById('afkSelect').value = String(settings?.afkThresholdSeconds || 60);
   document.getElementById('builtInAiToggle').checked = settings?.useBuiltInAi !== false;
   document.getElementById('ollamaToggle').checked = Boolean(settings?.useOllama);
@@ -271,15 +312,41 @@ function renderState(data) {
   document.getElementById('ollamaModelRow').classList.toggle('hidden', !settings?.useOllama);
 }
 
+// Instant first paint straight from storage, before the background worker wakes up.
+function paintFromStorage() {
+  chrome.storage.local.get('fp_state_v1', (res) => {
+    const st = res?.fp_state_v1;
+    if (!st || painted) return;
+    const d = new Date();
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    renderState({
+      day: st.days?.[key] || {},
+      currentSession: st.currentSession,
+      isAfk: st.isAfk,
+      afkStartTime: st.afkStartTime,
+      settings: st.settings
+    });
+  });
+}
+
+let painted = false;
+
 function refreshState() {
-  chrome.runtime.sendMessage({ type: 'GET_STATE' }, (res) => {
+  chrome.runtime.sendMessage({ type: 'GET_STATE', payload: { scope: 'today' } }, (res) => {
+    if (res) painted = true;
     if (!chrome.runtime.lastError && res) {
       renderState(res);
+    } else {
+      document.getElementById('actDomain').textContent = "Can't reach tracker";
+      document.getElementById('actSub').textContent = 'Reload Pomu from the extensions page';
     }
   });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Fill the avatar row right away so the layout never collapses while data loads.
+  renderAvatarRow({});
+  paintFromStorage();
   refreshState();
   const liveTimer = setInterval(refreshState, 3000);
   window.addEventListener('unload', () => clearInterval(liveTimer));
@@ -295,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('actCatBadge').addEventListener('click', () => {
-    if (!currentDomain) return;
+    if (!currentDomain || currentDomain === 'pomu') return;
     document.getElementById('reclassifyBar').classList.toggle('hidden');
   });
 

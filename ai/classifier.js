@@ -127,65 +127,41 @@ const DOMAIN_PRIORS = {
 
 const KEYWORD_LEXICON = {
   productive: [
-    'api', 'documentation', 'docs', 'tutorial', 'course', 'lecture', 'programming',
-    'javascript', 'typescript', 'python', 'react', 'node', 'rust', 'golang', 'sql',
-    'database', 'algorithm', 'architecture', 'github', 'commit', 'pull request', 'issue',
-    'debug', 'deploy', 'cloud', 'docker', 'kubernetes', 'research', 'paper', 'thesis',
-    'analytics', 'dashboard', 'spreadsheet', 'design system', 'wireframe', 'prototype',
-    'invoice', 'finance', 'accounting', 'roadmap', 'sprint', 'engineering', 'coding',
-    'developer', 'reference', 'guide', 'how to', 'sdk', 'cli', 'terminal', 'benchmark',
-    'study', 'exam', 'notes', 'workspace', 'editor', 'compiler', 'framework',
-    'notebook', 'notebooklm', 'flashcard', 'flashcards', 'quiz', 'syllabus', 'assignment',
-    'textbook', 'summarize', 'summary', 'citation', 'sources', 'learning', 'ai assistant',
-    'machine learning', 'deep learning', 'neural', 'dataset', 'prompt', 'llm', 'rag',
-    'jee', 'jee main', 'jee advanced', 'neet', 'upsc', 'gate', 'iit', 'ncert', 'one shot',
-    'full chapter', 'chapter', 'kinematics', 'physics', 'chemistry', 'mathematics', 'maths',
-    'calculus', 'algebra', 'geometry', 'trigonometry', 'probability', 'statistics', 'permutation',
-    'combination', 'binomial', 'bayes', 'distribution', 'variance', 'integral', 'differential',
-    'matrix', 'matrices', 'vector', 'vectors', 'equation', 'polynomial', 'logarithm', 'quadratic',
-    'urn', 'without replacement', 'with replacement', 'biology', 'mechanics', 'thermodynamics',
-    'electrostatics', 'optics', 'organic', 'inorganic', 'pyq', 'pyqs', 'mock test', 'revision',
-    'crash course', 'masterclass', 'bootcamp', 'explained', 'derivation', 'theorem', 'proof',
-    'allen', 'physics wallah', 'unacademy', 'vedantu', 'khan academy', 'freecodecamp', 'cs50',
-    'fireship', '3blue1brown', 'karpathy', 'stanford', 'mit',
-
-    'mutually exclusive', 'independent events', 'conditional probability', 'sample space',
-    'random variable', 'expected value', 'standard deviation', 'hypothesis', 'null hypothesis',
-    'confidence interval', 'regression', 'correlation', 'bayes theorem', 'markov', 'stochastic',
-    'event', 'outcome', 'experiment', 'trial', 'frequency', 'relative frequency', 'complement',
-    'intersection', 'union', 'disjoint', 'exhaustive', 'equally likely', 'at least one',
-    'at most', 'exactly one', 'given that', 'conditional on', 'independence', 'dependence',
-    'joint probability', 'marginal probability', 'prior probability', 'posterior probability',
-    'likelihood', 'odds', 'risk', 'chance', 'favorable outcomes', 'total outcomes',
-
-    'urn', 'marble', 'marbles', 'ball', 'balls', 'dart', 'darts', 'coin', 'coins',
-    'fair coin', 'biased coin', 'die', 'dice', 'card', 'cards', 'deck',
-    'drawn at random', 'selected at random', 'chosen at random', 'picked at random',
-
-    'prisoner', 'jailer', 'executed', 'gambler', 'gambling', 'roulette', 'roulette wheel',
-    'target shooting', 'defective', 'manufacturer', 'manufacturing', 'retail', 'outlet',
-    'sibling', 'gene', 'genes', 'dominant', 'recessive', 'hybrid', 'offspring',
-    'sophomore', 'freshman', 'senior', 'junior', 'classroom', 'class independence',
-    'store', 'resignation', 'resigned', 'employee', 'employees',
-    'spin', 'spins', 'consecutive', 'streak', 'run',
-
-    'explain', 'reasoning', 'explanation', 'why is', 'what is', 'how does', 'can they',
-    'difference between', 'properties of', 'definition of', 'examples of', 'solve',
-    'simplify', 'factorize', 'expand', 'rationalize', 'sketch', 'graph', 'plot',
-    'show that', 'prove', 'derive', 'verify', 'check', 'compute', 'evaluate', 'calculate',
-
-    'question', 'answer', 'solution', 'problem', 'homework', 'doubt', 'help with',
-    'understand', 'concept', 'formula', 'rule', 'law', 'principle', 'axiom', 'corollary',
-    'lemma', 'conjecture', 'inequality', 'function', 'domain', 'range', 'limit', 'series',
-    'sequence', 'arithmetic', 'geometric', 'harmonic', 'fibonacci',
-    'tutorial sheet', 'problem set', 'worksheet', 'assignment sheet', 'practice problem',
-    'data analytics', 'data science', 'quantitative', 'numerical', 'mathematical',
-    'rgpv', 'aktu', 'vtu', 'makaut', 'sppu', 'gtu', 'btech', 'mtech', 'semester', 'module',
-    'unit', 'lec', 'practical', 'viva', 'dbms', 'operating system', 'computer networks',
+    'api', 'documentation', 'docs', 'tutorial', 'course', 'lecture', 'programming', 'javascript',
+    'typescript', 'python', 'react', 'node', 'rust', 'golang', 'sql', 'database', 'algorithm',
+    'architecture', 'github', 'commit', 'pull request', 'debug', 'deploy', 'cloud', 'docker',
+    'kubernetes', 'research', 'paper', 'thesis', 'spreadsheet', 'design system', 'wireframe',
+    'prototype', 'accounting', 'roadmap', 'sprint', 'engineering', 'coding', 'developer', 'how to',
+    'sdk', 'cli', 'terminal', 'benchmark', 'study', 'exam', 'compiler', 'framework', 'notebook',
+    'notebooklm', 'flashcard', 'flashcards', 'quiz', 'syllabus', 'assignment', 'textbook',
+    'summarize', 'citation', 'learning', 'ai assistant', 'machine learning', 'deep learning',
+    'neural', 'dataset', 'llm', 'rag', 'jee', 'jee main', 'jee advanced', 'neet', 'upsc', 'gate',
+    'iit', 'ncert', 'one shot', 'full chapter', 'kinematics', 'physics', 'chemistry', 'mathematics',
+    'maths', 'calculus', 'algebra', 'geometry', 'trigonometry', 'probability', 'statistics',
+    'permutation', 'combination', 'binomial', 'bayes', 'distribution', 'variance', 'integral',
+    'differential', 'matrix', 'matrices', 'vector', 'vectors', 'equation', 'polynomial',
+    'logarithm', 'quadratic', 'without replacement', 'with replacement', 'biology', 'mechanics',
+    'thermodynamics', 'electrostatics', 'optics', 'organic', 'inorganic', 'pyq', 'pyqs',
+    'mock test', 'revision', 'crash course', 'masterclass', 'bootcamp', 'explained', 'derivation',
+    'theorem', 'proof', 'physics wallah', 'unacademy', 'vedantu', 'khan academy', 'freecodecamp',
+    'cs50', 'fireship', '3blue1brown', 'karpathy', 'mutually exclusive', 'independent events',
+    'conditional probability', 'sample space', 'random variable', 'expected value',
+    'standard deviation', 'hypothesis', 'null hypothesis', 'confidence interval', 'regression',
+    'correlation', 'bayes theorem', 'markov', 'stochastic', 'relative frequency', 'disjoint',
+    'exhaustive', 'equally likely', 'joint probability', 'marginal probability',
+    'prior probability', 'posterior probability', 'fair coin', 'biased coin', 'drawn at random',
+    'selected at random', 'chosen at random', 'picked at random', 'reasoning', 'explanation',
+    'difference between', 'properties of', 'definition of', 'examples of', 'solve', 'simplify',
+    'factorize', 'rationalize', 'show that', 'prove', 'derive', 'compute', 'evaluate', 'calculate',
+    'homework', 'doubt', 'help with', 'formula', 'axiom', 'corollary', 'lemma', 'conjecture',
+    'inequality', 'arithmetic', 'geometric', 'harmonic', 'fibonacci', 'tutorial sheet',
+    'problem set', 'worksheet', 'assignment sheet', 'practice problem', 'data analytics',
+    'data science', 'quantitative', 'numerical', 'mathematical', 'rgpv', 'aktu', 'vtu', 'makaut',
+    'sppu', 'gtu', 'btech', 'mtech', 'semester', 'dbms', 'operating system', 'computer networks',
     'data structures', 'discrete mathematics', 'engineering mathematics', 'digital electronics',
     'microprocessor', 'control system', 'laplace', 'fourier', 'eigenvalue', 'eigenvector',
-    'strength of materials', 'fluid mechanics', 'heat transfer', 'machine design', 'important questions',
-
+    'strength of materials', 'fluid mechanics', 'heat transfer', 'machine design',
+    'important questions'
   ],
   casual: [
     'inbox', 'email', 'mail', 'calendar', 'schedule', 'news', 'weather', 'forecast',
@@ -510,21 +486,7 @@ async function classifyWithAdaptiveEngine(context) {
   if (isGoogleSearch && searchQuery.length > 2) {
 
     const ACADEMIC_SIGNALS = [
-      'probability', 'statistics', 'permutation', 'combination', 'theorem', 'proof',
-      'bayes', 'markov', 'binomial', 'distribution', 'variance', 'integral', 'derivative',
-      'differential', 'calculus', 'algebra', 'geometry', 'trigonometry', 'matrix', 'vector',
-      'equation', 'inequality', 'function', 'limit', 'series', 'sequence',
-      'urn', 'marble', 'ball', 'dart', 'coin', 'die', 'dice', 'card',
-      'drawn at random', 'selected at random', 'chosen at random', 'without replacement',
-      'at least one', 'at most', 'exactly one', 'given that', 'conditional',
-      'mutually exclusive', 'independent', 'sample space', 'random variable',
-      'expected value', 'standard deviation', 'prisoner', 'gambler', 'roulette',
-      'defective', 'manufacturer', 'sophomore', 'freshman', 'gene', 'dominant',
-      'consecutive', 'target shooting', 'store employees', 'resignation',
-      'explain', 'reasoning', 'prove', 'derive', 'solve', 'calculate', 'compute',
-      'find the', 'what is', 'how many', 'show that', 'what do you think',
-      'physics', 'chemistry', 'mathematics', 'maths', 'biology', 'engineering',
-      'data analytics', 'data science', 'machine learning', 'rgpv', 'syllabus', 'exam',
+      'probability', 'statistics', 'permutation', 'combination', 'theorem', 'proof', 'bayes', 'markov', 'binomial', 'distribution', 'variance', 'integral', 'derivative', 'differential', 'calculus', 'algebra', 'geometry', 'trigonometry', 'matrix', 'vector', 'equation', 'inequality', 'drawn at random', 'selected at random', 'chosen at random', 'without replacement', 'conditional', 'mutually exclusive', 'independent', 'sample space', 'random variable', 'expected value', 'standard deviation', 'reasoning', 'prove', 'derive', 'solve', 'calculate', 'compute', 'show that', 'physics', 'chemistry', 'mathematics', 'maths', 'biology', 'engineering', 'data analytics', 'data science', 'machine learning', 'rgpv', 'syllabus', 'exam'
     ];
     let academicHits = 0;
     for (const sig of ACADEMIC_SIGNALS) {
@@ -871,12 +833,16 @@ export async function classifyActivity(context, settings = {}, neuralClassifyFn 
     };
   }
 
-  if (settings.useBuiltInAi !== false) {
+  // LLM backends are slow (hundreds of ms to seconds). Only use them on the deferred
+  // "deep" pass (when a neural fn is supplied), never on the instant tab-switch path.
+  const deep = typeof neuralClassifyFn === 'function';
+
+  if (deep && settings.useBuiltInAi !== false) {
     const nanoResult = await classifyWithGeminiNano(context);
     if (nanoResult) return nanoResult;
   }
 
-  if (settings.useOllama) {
+  if (deep && settings.useOllama) {
     const ollamaResult = await classifyWithOllama(context, settings);
     if (ollamaResult) return ollamaResult;
   }
