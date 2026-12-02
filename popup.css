@@ -211,13 +211,15 @@ body {
   margin-top: -2px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 2px 8px;
+  letter-spacing: 0.03em;
+  padding: 2px 9px;
   border-radius: 999px;
   background: rgba(8, 28, 92, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: #ffffff;
   backdrop-filter: blur(4px);
+  white-space: nowrap;
+  width: max-content;
 }
 
 @keyframes jiggleHappy {
