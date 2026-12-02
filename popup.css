@@ -33,7 +33,7 @@ body {
   position: relative;
   border-radius: 26px;
   padding: 16px 16px 36px;
-  background: linear-gradient(155deg, #74baff 0%, #4190ff 46%, #1f64eb 100%);
+  background: linear-gradient(155deg, #3b8bf3 0%, #2a73ea 46%, #1b58d6 100%);
   color: #ffffff;
   overflow: hidden;
   box-shadow:
@@ -155,6 +155,7 @@ body {
   z-index: 2;
   filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.22));
   transform-origin: 50% 85%;
+  will-change: transform;
 }
 
 .mascot-wrap.happy .mascot-svg       { animation: jiggleHappy 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
@@ -208,12 +209,12 @@ body {
 
 .mascot-mood-tag {
   margin-top: -2px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(8, 28, 92, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: #ffffff;
   backdrop-filter: blur(4px);
@@ -296,12 +297,12 @@ body {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(8, 28, 92, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.95);
+  color: #ffffff;
 }
 
 .hero-score-pill {
@@ -310,7 +311,7 @@ body {
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.24);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #ffffff;
 }
@@ -344,9 +345,9 @@ body {
 
 .hero-sub {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.92);
+  color: #ffffff;
   margin-top: 5px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* 5 Overlapping Circular Badges */
@@ -417,14 +418,14 @@ body {
 }
 
 .avatar-circle .av-afk-txt {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #334155;
   line-height: 1.1;
 }
 
 .avatar-circle .av-afk-min {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   color: #475569;
 }
@@ -440,8 +441,9 @@ body {
 .b-pill {
   background: #ffffff;
   border-radius: 14px;
-  padding: 7px 6px;
+  padding: 7px 2px;
   text-align: center;
+  white-space: nowrap;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   border: 1px solid #eef2f6;
 }
@@ -451,7 +453,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  margin-right: 3px;
+  margin-right: 2px;
   vertical-align: middle;
 }
 
@@ -461,7 +463,7 @@ body {
 .b-pill.afk .b-dot { background: #64748b; }
 
 .b-label {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #64748b;
   vertical-align: middle;
@@ -604,7 +606,7 @@ body.dark .icon-is-black {
 }
 
 .cat-badge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -826,13 +828,13 @@ body.dark .icon-is-black {
 }
 
 .setting-hint {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #64748b;
   margin-top: 2px;
 }
 
 .free-badge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #f8fafc;
   background:
@@ -1064,7 +1066,7 @@ body.dark .toggle-switch:checked {
 
 .advanced-summary::after {
   content: " ▾";
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .advanced-group[open] .advanced-summary::after {
@@ -1139,3 +1141,64 @@ body.dark ::-webkit-scrollbar-thumb {
 body.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.48);
 }
+
+/* Grey labels: a touch brighter so they pass contrast on the dark cards */
+body.dark .b-label,
+body.dark .section-title,
+body.dark .act-sub,
+body.dark .rec-label,
+body.dark .setting-hint {
+  color: #a8b3c7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-svg, .mascot-svg .eyes { animation: none !important; }
+}
+
+/* Edge-to-edge: browser popups are rectangular, so a rounded card floating inside
+   body padding shows up as a dark frame. Let the card fill the popup instead. */
+body { padding: 0; width: 380px; background: #f6f8fb; }
+body.dark { background: #0f1523; }
+.card-container {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  min-height: 100vh;
+}
+.drawer { border-radius: 0; box-shadow: none; }
+
+/* Mood-tinted hero card. Registered colour properties let the gradient fade
+   smoothly between moods (plain gradients can't transition). */
+@property --hero-a { syntax: '<color>'; inherits: false; initial-value: #3b8bf3; }
+@property --hero-b { syntax: '<color>'; inherits: false; initial-value: #2a73ea; }
+@property --hero-c { syntax: '<color>'; inherits: false; initial-value: #1b58d6; }
+@property --hero-glow { syntax: '<color>'; inherits: false; initial-value: rgba(37, 99, 235, 0.28); }
+
+.hero-card {
+  background: linear-gradient(155deg, var(--hero-a) 0%, var(--hero-b) 46%, var(--hero-c) 100%);
+  box-shadow:
+    0 12px 26px var(--hero-glow),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: --hero-a 0.9s ease, --hero-b 0.9s ease, --hero-c 0.9s ease, --hero-glow 0.9s ease;
+}
+/* casual / default: the original blue */
+.hero-card.neutral     { --hero-a: #3b8bf3; --hero-b: #2a73ea; --hero-c: #1b58d6; --hero-glow: rgba(37, 99, 235, 0.28); }
+/* focused: teal */
+.hero-card.happy       { --hero-a: #1f9e8c; --hero-b: #16887c; --hero-c: #0e6b66; --hero-glow: rgba(20, 136, 124, 0.30); }
+/* super focused: green */
+.hero-card.super-happy { --hero-a: #1fa06e; --hero-b: #15875c; --hero-c: #0d6b49; --hero-glow: rgba(21, 135, 92, 0.30); }
+/* peak flow: violet */
+.hero-card.ultra-happy { --hero-a: #7a5af0; --hero-b: #6443e0; --hero-c: #4b2ec2; --hero-glow: rgba(100, 67, 224, 0.32); }
+/* timepass: orange */
+.hero-card.angry       { --hero-a: #d9692a; --hero-b: #c4541c; --hero-c: #a24113; --hero-glow: rgba(196, 84, 28, 0.30); }
+/* lots of timepass: red */
+.hero-card.furious     { --hero-a: #dc4560; --hero-b: #c52f4b; --hero-c: #a11e39; --hero-glow: rgba(197, 47, 75, 0.32); }
+/* away: slate */
+.hero-card.afk         { --hero-a: #64748b; --hero-b: #526078; --hero-c: #3d4960; --hero-glow: rgba(61, 73, 96, 0.30); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card { transition: none; }
+}
+
+/* Small white line on the tinted card: a soft shadow keeps it crisp on the lighter moods */
+.hero-sub { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28); }

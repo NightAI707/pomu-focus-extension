@@ -78,7 +78,10 @@ function extractDomain(url) {
     if (u.protocol === 'file:') {
       return 'local-file';
     }
-    if (u.protocol === 'chrome:' || u.protocol === 'chrome-extension:' || u.protocol === 'edge:') {
+    if (u.protocol === 'chrome-extension:') {
+      return u.hostname === chrome.runtime.id ? 'pomu' : 'extension-page';
+    }
+    if (u.protocol === 'chrome:' || u.protocol === 'edge:' || u.protocol === 'about:') {
       return u.hostname || 'browser-ui';
     }
     return u.hostname.replace(/^www\./, '');
@@ -106,7 +109,7 @@ function getContextKey(domain, url) {
       return 'youtube.com#browse';
     }
     if (domain === 'youtu.be') {
-      const vid = path.replace(/^\
+      const vid = path.replace(/^\/+/, '').split('/')[0];
       if (vid) return `youtube.com#v=${vid}`;
     }
     if (domain === 'reddit.com' || domain.endsWith('.reddit.com')) {
@@ -137,7 +140,7 @@ function getContextKey(domain, url) {
       return 'facebook.com#feed';
     }
     if (domain === 'twitch.tv') {
-      const chan = path.replace(/^\
+      const chan = path.replace(/^\/+/, '').split('/')[0];
       if (chan && !['directory', 'videos', 'downloads'].includes(chan)) {
         return `twitch.tv#${chan.toLowerCase()}`;
       }
@@ -196,6 +199,12 @@ let _cacheKey = null;
 async function loadState() {
   const today = getTodayKey();
   if (_cachedState && _cacheKey === today) return _cachedState;
+  if (_cachedState) {
+    // Day rolled over while the worker was alive: keep in-memory data (it may hold unsaved changes).
+    if (!_cachedState.days[today]) _cachedState.days[today] = createEmptyDay();
+    _cacheKey = today;
+    return _cachedState;
+  }
 
   const res = await chrome.storage.local.get(STATE_KEY);
   const state = res[STATE_KEY] || {
@@ -310,7 +319,12 @@ function commitElapsed(state, now = Date.now()) {
   const elapsed = rawDelta > 0 && rawDelta < 300000 ? rawDelta : 0;
   sess.lastTick = now;
 
+  // Browser in the background (user is in another app) and nothing is playing: not screentime.
+  if (state.browserFocused === false) return;
+
   if (elapsed <= 0 || !sess.domain) return;
+  // Looking at Pomu's own stats isn't screentime worth scoring.
+  if (sess.domain === 'pomu') return;
 
   const cat = sess.category || 'casual';
   if (cat === 'productive') day.productiveMs += elapsed;
@@ -451,7 +465,10 @@ async function switchToTab(tab) {
     const activity = { clicks: 0, keystrokes: 0, scrolls: 0, activeMs: 0, isAudible: Boolean(tab.audible) };
     const classifyInput = { domain, url: tab.url, title: tab.title, metadata, activity };
 
-    const instant = await classifyActivity(classifyInput, state.settings, null);
+    const instant = domain === 'pomu'
+      ? { category: 'casual', subcategory: 'Your stats', reason: 'Checking your stats', confidence: 1, aiSource: 'System' }
+      : await classifyActivity(classifyInput, state.settings, null);
+    if (domain === 'pomu') metadata.title = 'Pomu dashboard';
 
     state.currentSession = {
       tabId: tab.id,
@@ -459,7 +476,7 @@ async function switchToTab(tab) {
       url: tab.url,
       domain,
       contextKey,
-      title: tab.title || domain,
+      title: domain === 'pomu' ? 'Pomu dashboard' : (tab.title || domain),
       favicon: tab.favIconUrl || '',
       category: existingDom?.category || instant.category,
       subcategory: existingDom?.subcategory || instant.subcategory,
@@ -475,7 +492,7 @@ async function switchToTab(tab) {
     applyClassificationResult(state, contextKey, instant);
     await saveState(state);
 
-    if (!instant.aiSource?.includes('Learned') && instant.confidence < 0.8) {
+    if (instant.aiSource !== 'System' && !instant.aiSource?.includes('Learned') && instant.confidence < 0.8) {
       pendingNeural = { classifyInput, settings: state.settings };
     }
   });
@@ -494,27 +511,46 @@ async function syncActiveTab() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
+async function init() {
   const state = await loadState();
-  chrome.idle.setDetectionInterval(state.settings.afkThresholdSeconds || 60);
-  chrome.alarms.create(ALARM_NAME, { periodInMinutes: 0.5 });
-  ensureOffscreenDocument().then(() => {
+  chrome.idle.setDetectionInterval(Number(state.settings.afkThresholdSeconds) || 60);
+  const existing = await chrome.alarms.get(ALARM_NAME);
+  if (!existing) chrome.alarms.create(ALARM_NAME, { periodInMinutes: 0.5 });
+}
+
+function warmUpNeural() {
+  ensureOffscreenDocument().then((ok) => {
+    if (!ok) return;
     chrome.runtime.sendMessage({ target: 'offscreen', type: 'WARMUP_NEURAL' })
       .then((res) => { if (res?.ready) syncActiveTab(); })
       .catch(() => {});
   });
+}
+
+// Tabs that were open before install/update don't have the content script yet.
+async function injectIntoOpenTabs() {
+  try {
+    const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+    await Promise.all(tabs.map((t) =>
+      chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['content.js'] }).catch(() => {})
+    ));
+  } catch {}
+}
+
+// Runs every time the service worker wakes up.
+init();
+
+chrome.runtime.onInstalled.addListener(async () => {
+  await init();
+  await injectIntoOpenTabs();
+  warmUpNeural();
   await syncActiveTab();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
-  const state = await loadState();
-  chrome.idle.setDetectionInterval(state.settings.afkThresholdSeconds || 60);
-  chrome.alarms.create(ALARM_NAME, { periodInMinutes: 0.5 });
-  ensureOffscreenDocument().then(() => {
-    chrome.runtime.sendMessage({ target: 'offscreen', type: 'WARMUP_NEURAL' })
-      .then((res) => { if (res?.ready) syncActiveTab(); })
-      .catch(() => {});
-  });
+  // No model warm-up here: loading the neural model at every browser start costs
+  // CPU and memory. It's loaded on demand the first time a page needs it.
+  await init();
   await syncActiveTab();
 });
 
@@ -545,12 +581,29 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
 chrome.windows.onFocusChanged.addListener(async (windowId) => {
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
+    // Double-check: some platforms report NONE briefly while switching windows or opening the popup.
+    try {
+      const win = await chrome.windows.getLastFocused();
+      if (win?.focused) return;
+    } catch {}
     await withStateLock(async () => {
       const state = await loadState();
       commitElapsed(state, Date.now());
+      let audible = false;
+      if (state.currentSession?.tabId) {
+        try { audible = Boolean((await chrome.tabs.get(state.currentSession.tabId)).audible); } catch {}
+      }
+      // Keep counting if a video/music is playing in the background (e.g. a lecture on a second screen).
+      state.browserFocused = audible;
       await saveState(state);
     });
   } else {
+    await withStateLock(async () => {
+      const state = await loadState();
+      commitElapsed(state, Date.now());
+      state.browserFocused = true;
+      await saveState(state);
+    });
     await syncActiveTab();
   }
 });
@@ -620,6 +673,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           sess.activity = { clicks: 0, keystrokes: 0, scrolls: 0, activeMs: 0, isAudible: Boolean(sender.tab?.audible) };
 
           sess._lastClassifyTime = 0;
+          sess._lastClassifiedTitle = null;
         }
 
         sess.metadata = { ...sess.metadata, ...metadata };
@@ -645,12 +699,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           };
         }
 
+        // Re-classify when the page actually changed (new context or new title, e.g. YouTube
+        // finished loading the video info), otherwise at most once a minute.
         const hasRichMetadata = !!(metadata?.youtube || metadata?.h1 || metadata?.description);
         const sinceLastClassify = now - (sess._lastClassifyTime || 0);
-        const shouldReclassify = contextChanged || (hasRichMetadata && sinceLastClassify > 1500) || sinceLastClassify > 60000;
+        const titleChanged = hasRichMetadata && sess.title !== sess._lastClassifiedTitle;
+        const shouldReclassify = contextChanged || (titleChanged && sinceLastClassify > 1500) || sinceLastClassify > 60000;
 
         if (shouldReclassify) {
           sess._lastClassifyTime = now;
+          sess._lastClassifiedTitle = sess.title;
           const classifyInput = {
             domain: sess.domain,
             url: sess.url,
@@ -673,10 +731,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.type === 'GET_STATE') {
+    // Popup asks for { scope: 'today' } every few seconds: skip the 14-day history
+    // and don't write to storage (the 30s heartbeat persists it).
+    const todayOnly = msg.payload?.scope === 'today';
     withStateLock(async () => {
       const state = await loadState();
       commitElapsed(state, Date.now());
-      await saveState(state);
 
       const now = Date.now();
       if (!_cachedAiStatus || now - _cachedAiStatus.ts > 60000) {
@@ -686,10 +746,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return {
         today,
         day: state.days[today],
-        days: state.days,
+        days: todayOnly ? undefined : state.days,
         currentSession: state.currentSession,
         isAfk: state.isAfk,
         afkStartTime: state.afkStartTime,
+        browserFocused: state.browserFocused !== false,
         settings: state.settings,
         aiStatus: _cachedAiStatus.status
       };

@@ -156,8 +156,9 @@
     const siteName = getMetaContent(['meta[property="og:site_name"]', 'meta[name="application-name"]']);
     const keywords = getMetaContent(['meta[name="keywords"]']);
     const h1 = (yt?.ytTitle || social?.postTitle || document.querySelector('h1')?.innerText?.trim() || '').slice(0, 160);
-    const hasCodeBlocks = document.querySelectorAll('pre, code').length >= 2;
-    const hasFormInputs = document.querySelectorAll('textarea, [contenteditable="true"]').length > 0;
+    // Cheap checks: these run every 15s, and huge pages (GitHub diffs) have thousands of <code> nodes.
+    const hasCodeBlocks = document.getElementsByTagName('pre').length + document.getElementsByTagName('code').length >= 2;
+    const hasFormInputs = !!document.querySelector('textarea, [contenteditable="true"]');
 
     return {
       url: location.href,

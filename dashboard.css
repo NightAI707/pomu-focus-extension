@@ -102,7 +102,7 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.2);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
 }
@@ -283,7 +283,7 @@ body {
 }
 
 .site-signals {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #94a3b8;
   margin-top: 2px;
   white-space: nowrap;
@@ -713,7 +713,7 @@ body.dark .week-spark-card {
 }
 
 .week-spark-title {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #64748b;
@@ -935,7 +935,7 @@ body.dark .panel.block-card .suggested-block-wrap {
 
 .panel.block-card .suggested-label {
   color: #64748b;
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -1048,4 +1048,21 @@ body.dark .panel.sites-card .site-row,
 body.dark .panel.timeline-card .tl-item {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Readability: dim labels a touch brighter in dark mode, keep the AFK value legible */
+body.dark .stat-label,
+body.dark .stat-hint,
+body.dark .site-signals,
+body.dark .site-title,
+body.dark .tl-time,
+body.dark .panel-note,
+body.dark .subtitle,
+body.dark .empty-state {
+  color: #a8b3c7;
+}
+body.dark .stat-card.afk .stat-value { color: #a8b3c7; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
